@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>عجلة الحظ ومتجر الشدات</title>
+  <!-- مكتبات Firebase الكلاسيكية المستقرة على جميع متصفحات الهواتف -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg: #0b1020;
@@ -361,56 +365,7 @@
     </div>
   </div>
 
-  <!-- ربط فوري للزر قبل تحميل الموديول لضمان الاستجابة دائماً -->
   <script>
-    (function () {
-      const btn = document.getElementById("loginBtn");
-      const errBox = document.getElementById("authError");
-      if (!btn || !errBox) return;
-
-      btn.addEventListener("click", function () {
-        errBox.classList.remove("hidden");
-        errBox.style.background = "rgba(59, 130, 246, 0.16)";
-        errBox.style.borderColor = "rgba(59, 130, 246, 0.45)";
-        errBox.style.color = "#bfdbfe";
-        errBox.textContent = "تم الضغط على الزر... جاري تشغيل تسجيل الدخول...";
-
-        if (typeof window.__triggerGoogleLogin === "function") {
-          window.__triggerGoogleLogin();
-        } else {
-          setTimeout(function () {
-            if (typeof window.__triggerGoogleLogin === "function") {
-              window.__triggerGoogleLogin();
-            } else {
-              errBox.style.background = "rgba(239, 68, 68, 0.16)";
-              errBox.style.borderColor = "rgba(239, 68, 68, 0.45)";
-              errBox.style.color = "#fecaca";
-              errBox.textContent = "تعذر تحميل حزمة Firebase من الشبكة في هذا المتصفح. تأكد من الاتصال أو جرّب متصفحاً آخر.";
-            }
-          }, 1200);
-        }
-      });
-    })();
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
     const firebaseConfig = {
       apiKey: "AIzaSyBPtJgml_R9LH2arma9IGcXCgSNsh6YrHk",
       authDomain: "zoskgvb-wheel.firebaseapp.com",
@@ -459,7 +414,7 @@
     const canvas = document.getElementById("wheelCanvas");
     const ctx = canvas.getContext("2d");
 
-    function showAuthMessage(text, isError = false) {
+    function showAuthMessage(text, isError) {
       authError.classList.remove("hidden");
       authError.textContent = text;
       if (isError) {
@@ -473,19 +428,24 @@
       }
     }
 
-    let app = null;
     let auth = null;
     let db = null;
     let provider = null;
 
-    try {
-      app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-      provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-    } catch (initErr) {
-      showAuthMessage(`خطأ في تهيئة Firebase: ${initErr.message || initErr.code}`, true);
+    if (typeof firebase !== "undefined") {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        auth = firebase.auth();
+        db = firebase.firestore();
+        provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+      } catch (e) {
+        showAuthMessage("خطأ في تشغيل Firebase: " + (e.message || e.code), true);
+      }
+    } else {
+      showAuthMessage("لم يتم تحميل مكتبة Firebase بسبب حظر الشبكة للرابط gstatic.com.", true);
     }
 
     let currentUser = null;
@@ -502,7 +462,7 @@
     let isWatchingAd = false;
 
     function localStorageKey(uid) {
-      return `wheel_state_${uid}`;
+      return "wheel_state_" + uid;
     }
 
     function saveLocalBackup(uid, data) {
@@ -525,7 +485,7 @@
       saveLocalBackup(currentUser.uid, userData);
       if (!db) return;
       try {
-        await setDoc(doc(db, "users", currentUser.uid), userData, { merge: true });
+        await db.collection("users").doc(currentUser.uid).set(userData, { merge: true });
       } catch (_) {}
     }
 
@@ -540,12 +500,12 @@
 
       if (db) {
         try {
-          const snap = await getDoc(doc(db, "users", uid));
-          if (snap.exists()) {
-            userData = { ...fallback, ...snap.data() };
+          const snap = await db.collection("users").doc(uid).get();
+          if (snap.exists) {
+            userData = Object.assign({}, fallback, snap.data());
           } else {
             userData = fallback;
-            await setDoc(doc(db, "users", uid), userData);
+            await db.collection("users").doc(uid).set(userData);
           }
         } catch (_) {
           userData = fallback;
@@ -582,7 +542,7 @@
       const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
       const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
       const s = String(totalSec % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
+      return h + ":" + m + ":" + s;
     }
 
     function drawWheel() {
@@ -593,7 +553,7 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      WHEEL_ITEMS.forEach((item, idx) => {
+      WHEEL_ITEMS.forEach(function (item, idx) {
         const startAngle = idx * sliceAngle;
         const endAngle = startAngle + sliceAngle;
 
@@ -627,14 +587,9 @@
     }
 
     function renderOddsList() {
-      oddsList.innerHTML = WHEEL_ITEMS.map(
-        (item) => `
-          <div class="odds-item">
-            <span>${item.label}</span>
-            <strong>${item.chance}%</strong>
-          </div>
-        `
-      ).join("");
+      oddsList.innerHTML = WHEEL_ITEMS.map(function (item) {
+        return '<div class="odds-item"><span>' + item.label + '</span><strong>' + item.chance + '%</strong></div>';
+      }).join("");
     }
 
     function renderOrders() {
@@ -646,17 +601,14 @@
       ordersContainer.innerHTML = orders
         .slice()
         .reverse()
-        .map(
-          (ord) => `
-            <div class="order-item">
-              <div>
-                <strong>${ord.item}</strong>
-                <div class="sub">ID: ${ord.pubgId}</div>
-              </div>
-              <div class="sub" style="color: var(--accent-2);">تم التسجيل</div>
-            </div>
-          `
-        )
+        .map(function (ord) {
+          return (
+            '<div class="order-item">' +
+            '<div><strong>' + ord.item + '</strong><div class="sub">ID: ' + ord.pubgId + '</div></div>' +
+            '<div class="sub" style="color: var(--accent-2);">تم التسجيل</div>' +
+            '</div>'
+          );
+        })
         .join("");
     }
 
@@ -667,8 +619,38 @@
       const spinsLeft = Math.max(0, MAX_DAILY_SPINS - userData.spinsUsedInCycle);
 
       pointsDisplay.textContent = userData.points;
-      spinsLeftDisplay.textContent = `${spinsLeft} / ${MAX_DAILY_SPINS}`;
+      spinsLeftDisplay.textContent = spinsLeft + " / " + MAX_DAILY_SPINS;
 
       if (isCoolingDown) {
         cooldownBanner.classList.remove("hidden");
-      
+        cooldownTimerEl.textContent = formatDuration(remainingMs);
+        watchAdBtn.disabled = true;
+        spinBtn.disabled = true;
+        watchAdBtn.textContent = "انتهى الحد اليومي (10 / 10)";
+        wheelStatus.textContent = "تم استهلاك جميع الفرات العشر. انتظر انتهاء الـ 24 ساعة.";
+      } else {
+        cooldownBanner.classList.add("hidden");
+        watchAdBtn.textContent = "مشاهدة إعلان لفتح فرة (" + userData.spinsUsedInCycle + " / " + MAX_DAILY_SPINS + ")";
+
+        if (isSpinning || isWatchingAd) {
+          watchAdBtn.disabled = true;
+          spinBtn.disabled = true;
+        } else if (userData.adUnlockedForCurrentSpin) {
+          watchAdBtn.disabled = true;
+          spinBtn.disabled = false;
+          wheelStatus.textContent = "تم فتح الفرة بالإعلان! اضغط (فر العجلة الآن).";
+        } else {
+          watchAdBtn.disabled = false;
+          spinBtn.disabled = true;
+          wheelStatus.textContent = "شاهد إعلاناً أولاً لفتح فرة واحدة من أصل 10 فرات.";
+        }
+      }
+
+      confirmRedeemBtn.disabled = userData.points < STORE_COST_POINTS;
+      renderOrders();
+    }
+
+    function pickWinningIndexByOdds() {
+      const r = Math.random() * 100;
+      let cumulative = 0
+    
