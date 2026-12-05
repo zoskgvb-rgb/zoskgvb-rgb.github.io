@@ -69,7 +69,7 @@
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 11px 16px;
+      padding: 12px 16px;
       font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
@@ -211,6 +211,7 @@
       font-size: 0.9rem;
       min-height: 20px;
       text-align: center;
+      line-height: 1.45;
     }
 
     .store-box {
@@ -268,17 +269,15 @@
 </head>
 <body>
   <div class="container">
-    <!-- بطاقة تسجيل الدخول -->
     <div id="authCard" class="card">
       <h1 class="title">عجلة الحظ اليومية</h1>
       <p class="sub">سجّل دخولك بحساب Google لحفظ نقاطك وفراتك وطلبات السحب.</p>
       <div style="margin-top: 14px;">
-        <button id="loginBtn" class="btn btn-google">تسجيل الدخول عبر Google</button>
+        <button id="loginBtn" type="button" class="btn btn-google">تسجيل الدخول عبر Google</button>
       </div>
-      <div id="authError" class="status-msg hidden" style="background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.4); color: #fecaca;"></div>
+      <div id="authError" class="status-msg hidden"></div>
     </div>
 
-    <!-- واجهة التطبيق بعد الدخول -->
     <div id="appSection" class="hidden">
       <div class="card">
         <div class="header-row">
@@ -286,7 +285,7 @@
             <h2 id="userName" class="title" style="font-size: 1.05rem;">المستخدم</h2>
             <p id="userEmail" class="sub"></p>
           </div>
-          <button id="logoutBtn" class="btn btn-logout">تسجيل الخروج</button>
+          <button id="logoutBtn" type="button" class="btn btn-logout">تسجيل الخروج</button>
         </div>
 
         <div class="stats-grid">
@@ -305,7 +304,6 @@
         </div>
       </div>
 
-      <!-- العجلة والإعلانات -->
       <div class="card">
         <h2 class="title" style="font-size: 1.1rem; text-align: center;">عجلة الجوائز (10 فرات يومية = 10 إعلانات)</h2>
         <div class="wheel-wrap">
@@ -314,13 +312,12 @@
         </div>
 
         <div class="actions-stack">
-          <button id="watchAdBtn" class="btn btn-ad">مشاهدة إعلان لفتح فرة (0 / 10)</button>
-          <button id="spinBtn" class="btn btn-spin" disabled>فر العجلة الآن</button>
+          <button id="watchAdBtn" type="button" class="btn btn-ad">مشاهدة إعلان لفتح فرة (0 / 10)</button>
+          <button id="spinBtn" type="button" class="btn btn-spin" disabled>فر العجلة الآن</button>
         </div>
 
         <div id="wheelStatus" class="status-msg">شاهد إعلاناً أولاً لفتح فرة واحدة.</div>
 
-        <!-- مكان مخصص لربط شيفرة إعلان جوجل لاحقاً -->
         <div id="googleAdSlot" class="sub" style="text-align: center; margin-top: 10px;">
           <!-- ضع هنا شفرة إعلانك عند الجاهزية -->
         </div>
@@ -328,7 +325,6 @@
         <div class="odds-list" id="oddsList"></div>
       </div>
 
-      <!-- قسم المتجر -->
       <div class="card">
         <h2 class="title" style="font-size: 1.1rem;">المتجر</h2>
         <div class="store-box">
@@ -341,7 +337,7 @@
           </div>
 
           <div style="margin-top: 12px;">
-            <button id="openRedeemBtn" class="btn btn-redeem">سحب UC / استبدال النقاط بـ UC</button>
+            <button id="openRedeemBtn" type="button" class="btn btn-redeem">سحب UC / استبدال النقاط بـ UC</button>
           </div>
 
           <div id="redeemFormBox" class="hidden" style="margin-top: 12px;">
@@ -354,7 +350,7 @@
               <strong>تحذير مهم:</strong> تأكد من صحة ID حسابك في ببجي موبايل بدقة قبل الإرسال، لأن الشدات سيتم تحويلها على الـ ID المدخل مباشرة، ونحن غير مسؤولين عن أي ID خاطئ.
             </div>
 
-            <button id="confirmRedeemBtn" class="btn btn-redeem">تأكيد الاستبدال (خصم 500 نقطة)</button>
+            <button id="confirmRedeemBtn" type="button" class="btn btn-redeem">تأكيد الاستبدال (خصم 500 نقطة)</button>
           </div>
 
           <div id="storeStatus" class="status-msg hidden"></div>
@@ -365,10 +361,8 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (Modular) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import {
       getAuth,
       GoogleAuthProvider,
@@ -382,9 +376,7 @@
       getFirestore,
       doc,
       getDoc,
-      setDoc,
-      updateDoc,
-      arrayUnion
+      setDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -398,15 +390,11 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    try {
-      getAnalytics(app);
-    } catch (_) {}
-
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
-    // إعدادات اللعبة والمتجر حسب الاتفاق
     const MAX_DAILY_SPINS = 10;
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
     const STORE_COST_POINTS = 500;
@@ -421,7 +409,6 @@
       { id: "pts25", label: "25 نقطة", chance: 53.00, type: "points", points: 25, color: "#0ea5e9" }
     ];
 
-    // عناصر الواجهة
     const authCard = document.getElementById("authCard");
     const appSection = document.getElementById("appSection");
     const loginBtn = document.getElementById("loginBtn");
@@ -459,214 +446,13 @@
     let isSpinning = false;
     let isWatchingAd = false;
 
-    function localStorageKey(uid) {
-      return `wheel_state_${uid}`;
-    }
-
-    function saveLocalBackup(uid, data) {
-      try {
-        localStorage.setItem(localStorageKey(uid), JSON.stringify(data));
-      } catch (_) {}
-    }
-
-    function readLocalBackup(uid) {
-      try {
-        const raw = localStorage.getItem(localStorageKey(uid));
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    async function persistUserData() {
-      if (!currentUser) return;
-      saveLocalBackup(currentUser.uid, userData);
-      try {
-        await setDoc(doc(db, "users", currentUser.uid), userData, { merge: true });
-      } catch (_) {
-        // يظل محفوظاً محلياً إذا كانت قواعد Firestore مقيدة حالياً
-      }
-    }
-
-    async function loadUserData(uid) {
-      const fallback = readLocalBackup(uid) || {
-        points: 0,
-        spinsUsedInCycle: 0,
-        cycleStartTime: null,
-        adUnlockedForCurrentSpin: false,
-        orders: []
-      };
-
-      try {
-        const snap = await getDoc(doc(db, "users", uid));
-        if (snap.exists()) {
-          userData = { ...fallback, ...snap.data() };
-        } else {
-          userData = fallback;
-          await setDoc(doc(db, "users", uid), userData);
-        }
-      } catch (_) {
-        userData = fallback;
-      }
-
-      normalizeCycleIfExpired();
-      await persistUserData();
-      renderAll();
-    }
-
-    function normalizeCycleIfExpired() {
-      if (userData.spinsUsedInCycle >= MAX_DAILY_SPINS && userData.cycleStartTime) {
-        const elapsed = Date.now() - userData.cycleStartTime;
-        if (elapsed >= COOLDOWN_MS) {
-          userData.spinsUsedInCycle = 0;
-          userData.cycleStartTime = null;
-          userData.adUnlockedForCurrentSpin = false;
-        }
-      }
-    }
-
-    function getRemainingCooldownMs() {
-      if (userData.spinsUsedInCycle < MAX_DAILY_SPINS || !userData.cycleStartTime) {
-        return 0;
-      }
-      return Math.max(0, COOLDOWN_MS - (Date.now() - userData.cycleStartTime));
-    }
-
-    function formatDuration(ms) {
-      const totalSec = Math.floor(ms / 1000);
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-      const s = String(totalSec % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
-    }
-
-    function drawWheel() {
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      const radius = cx - 4;
-      const sliceAngle = (2 * Math.PI) / WHEEL_ITEMS.length;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      WHEEL_ITEMS.forEach((item, idx) => {
-        const startAngle = idx * sliceAngle;
-        const endAngle = startAngle + sliceAngle;
-
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, radius, startAngle, endAngle);
-        ctx.closePath();
-        ctx.fillStyle = item.color;
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.22)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(startAngle + sliceAngle / 2);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 12px Tahoma, sans-serif";
-        ctx.fillText(item.label, radius - 14, 4);
-        ctx.restore();
-      });
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f172a";
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#f59e0b";
-      ctx.stroke();
-    }
-
-    function renderOddsList() {
-      oddsList.innerHTML = WHEEL_ITEMS.map(
-        (item) => `
-          <div class="odds-item">
-            <span>${item.label}</span>
-            <strong>${item.chance}%</strong>
-          </div>
-        `
-      ).join("");
-    }
-
-    function renderOrders() {
-      const orders = Array.isArray(userData.orders) ? userData.orders : [];
-      if (!orders.length) {
-        ordersContainer.innerHTML = "";
-        return;
-      }
-      ordersContainer.innerHTML = orders
-        .slice()
-        .reverse()
-        .map(
-          (ord) => `
-            <div class="order-item">
-              <div>
-                <strong>${ord.item}</strong>
-                <div class="sub">ID: ${ord.pubgId}</div>
-              </div>
-              <div class="sub" style="color: var(--accent-2);">تم التسجيل</div>
-            </div>
-          `
-        )
-        .join("");
-    }
-
-    function renderAll() {
-      normalizeCycleIfExpired();
-      const remainingMs = getRemainingCooldownMs();
-      const isCoolingDown = remainingMs > 0;
-      const spinsLeft = Math.max(0, MAX_DAILY_SPINS - userData.spinsUsedInCycle);
-
-      pointsDisplay.textContent = userData.points;
-      spinsLeftDisplay.textContent = `${spinsLeft} / ${MAX_DAILY_SPINS}`;
-
-      if (isCoolingDown) {
-        cooldownBanner.classList.remove("hidden");
-        cooldownTimerEl.textContent = formatDuration(remainingMs);
-        watchAdBtn.disabled = true;
-        spinBtn.disabled = true;
-        watchAdBtn.textContent = "انتهى الحد اليومي (10 / 10)";
-        wheelStatus.textContent = "تم استهلاك جميع الفرات العشر. انتظر انتهاء الـ 24 ساعة.";
+    function showAuthMessage(text, isError = false) {
+      authError.classList.remove("hidden");
+      authError.textContent = text;
+      if (isError) {
+        authError.style.background = "rgba(239, 68, 68, 0.16)";
+        authError.style.borderColor = "rgba(239, 68, 68, 0.45)";
+        authError.style.color = "#fecaca";
       } else {
-        cooldownBanner.classList.add("hidden");
-        watchAdBtn.textContent = `مشاهدة إعلان لفتح فرة (${userData.spinsUsedInCycle} / ${MAX_DAILY_SPINS})`;
-
-        if (isSpinning || isWatchingAd) {
-          watchAdBtn.disabled = true;
-          spinBtn.disabled = true;
-        } else if (userData.adUnlockedForCurrentSpin) {
-          watchAdBtn.disabled = true;
-          spinBtn.disabled = false;
-          wheelStatus.textContent = "تم فتح الفرة بالإعلان! اضغط (فر العجلة الآن).";
-        } else {
-          watchAdBtn.disabled = false;
-          spinBtn.disabled = true;
-          wheelStatus.textContent = "شاهد إعلاناً لفتح فرة واحدة من أصل 10 فرات.";
-        }
-      }
-
-      confirmRedeemBtn.disabled = userData.points < STORE_COST_POINTS;
-      renderOrders();
-    }
-
-    function pickWinningIndexByOdds() {
-      const r = Math.random() * 100;
-      let cumulative = 0;
-      for (let i = 0; i < WHEEL_ITEMS.length; i++) {
-        cumulative += WHEEL_ITEMS[i].chance;
-        if (r <= cumulative) {
-          return i;
-        }
-      }
-      return WHEEL_ITEMS.length - 1;
-    }
-
-    // زر مشاهدة الإعلان (محاكاة مؤقتة 4 ثوانٍ جاهزة لاستبدالها بإعلان حقيقي)
-    watchAdBtn.addEventListener("click", async () => {
-      if (!currentUser || isWatchingAd || isSpinning) return;
-      normalizeCycleIfExpired();
-      if (getRe
+        authError.style.background = "rgba(59, 130, 246,
+    
