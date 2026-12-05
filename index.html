@@ -19,12 +19,11 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      gap: 16px;
     }
     .card {
       width: 100%;
       max-width: 440px;
-      background: rgba(30, 41, 59, 0.92);
+      background: rgba(30, 41, 59, 0.95);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 20px;
       padding: 20px;
@@ -46,7 +45,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.75);
       padding: 10px 12px;
       border-radius: 14px;
       margin-bottom: 14px;
@@ -140,6 +139,7 @@
       height: 100%;
       border-radius: 50%;
       box-shadow: 0 0 0 6px #fbbf24, 0 12px 28px rgba(0, 0, 0, 0.55);
+      background: #1e293b;
     }
     .btn-spin {
       width: 100%;
@@ -158,9 +158,10 @@
     }
     .status {
       margin-top: 8px;
-      font-size: 0.8rem;
-      color: #94a3b8;
-      min-height: 18px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      min-height: 20px;
+      word-break: break-word;
     }
   </style>
 </head>
@@ -170,7 +171,7 @@
     <p class="sub">سجّل دخولك بحساب Google ولف العجلة لجمع النقاط</p>
 
     <div id="guestSection">
-      <button id="loginBtn" class="btn-google">
+      <button id="loginBtn" class="btn-google" type="button">
         <span>تسجيل الدخول عبر Google</span>
       </button>
     </div>
@@ -183,7 +184,7 @@
           <div id="userPoints" class="user-points">النقاط: 0</div>
         </div>
       </div>
-      <button id="logoutBtn" class="btn-logout">خروج</button>
+      <button id="logoutBtn" class="btn-logout" type="button">خروج</button>
     </div>
 
     <div class="wheel-wrap">
@@ -191,36 +192,27 @@
       <canvas id="wheelCanvas" width="600" height="600"></canvas>
     </div>
 
-    <button id="spinBtn" class="btn-spin" disabled>أدر العجلة</button>
+    <button id="spinBtn" class="btn-spin" type="button" disabled>أدر العجلة</button>
     <div id="resultText" class="result"></div>
-    <div id="statusText" class="status">يرجى تسجيل الدخول أولاً للبدء.</div>
+    <div id="statusText" class="status">جاري تحميل النظام...</div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBPtJgml_R9LH2arma9IGcXCgSNsh6YrHk",
-      authDomain: "zoskgvb-wheel.firebaseapp.com",
-      projectId: "zoskgvb-wheel",
-      storageBucket: "zoskgvb-wheel.firebasestorage.app",
-      messagingSenderId: "316579370020",
-      appId: "1:316579370020:web:0027bb92c95c2951b034b1",
-      measurementId: "G-KY01FZCPZT"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const provider = new GoogleAuthProvider();
+  <script>
+    const statusText = document.getElementById("statusText");
+    const resultText = document.getElementById("resultText");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const spinBtn = document.getElementById("spinBtn");
+    const guestSection = document.getElementById("guestSection");
+    const userSection = document.getElementById("userSection");
+    const userName = document.getElementById("userName");
+    const userPhoto = document.getElementById("userPhoto");
+    const userPoints = document.getElementById("userPoints");
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
 
     const segments = [
       { label: "100 نقطة", points: 100, color: "#ef4444" },
@@ -233,25 +225,93 @@
       { label: "1000 نقطة", points: 1000, color: "#f97316" }
     ];
 
-    const canvas = document.getElementById("wheelCanvas");
-    const ctx = canvas.getContext("2d");
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const spinBtn = document.getElementById("spinBtn");
-    const guestSection = document.getElementById("guestSection");
-    const userSection = document.getElementById("userSection");
-    const userName = document.getElementById("userName");
-    const userPhoto = document.getElementById("userPhoto");
-    const userPoints = document.getElementById("userPoints");
-    const resultText = document.getElementById("resultText");
-    const statusText = document.getElementById("statusText");
-
     let currentAngle = 0;
     let isSpinning = false;
     let currentUser = null;
 
+    function drawWheel(angleRad = 0) {
+      const size = canvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 12;
+      const arc = (Math.PI * 2) / segments.length;
+
+      ctx.clearRect(0, 0, size, size);
+
+      for (let i = 0; i < segments.length; i++) {
+        const startAngle = angleRad + i * arc;
+        const endAngle = startAngle + arc;
+        const midAngle = startAngle + arc / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = segments[i].color;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(midAngle);
+
+        const normalized = ((midAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        ctx.translate(radius * 0.62, 0);
+
+        if (normalized > Math.PI / 2 && normalized < (Math.PI * 3) / 2) {
+          ctx.rotate(Math.PI);
+        }
+
+        ctx.direction = "rtl";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 24px Tahoma, Arial, sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+        ctx.shadowBlur = 6;
+        ctx.fillText(segments[i].label, 0, 0);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#fbbf24";
+      ctx.stroke();
+    }
+
+    drawWheel(0);
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBPtJgml_R9LH2arma9IGcXCgSNsh6YrHk",
+      authDomain: "zoskgvb-wheel.firebaseapp.com",
+      projectId: "zoskgvb-wheel",
+      storageBucket: "zoskgvb-wheel.firebasestorage.app",
+      messagingSenderId: "316579370020",
+      appId: "1:316579370020:web:0027bb92c95c2951b034b1",
+      measurementId: "G-KY01FZCPZT"
+    };
+
+    let auth = null;
+    let provider = null;
+
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      auth = firebase.auth();
+      provider = new firebase.auth.GoogleAuthProvider();
+      statusText.textContent = "يرجى تسجيل الدخول أولاً للبدء.";
+    } catch (e) {
+      statusText.textContent = "خطأ في تهيئة Firebase: " + e.message;
+    }
+
     function getPointsKey(uid) {
-      return `grand_wheel_points_${uid}`;
+      return "grand_wheel_points_" + uid;
     }
 
     function getUserPoints(uid) {
@@ -260,10 +320,109 @@
 
     function setUserPoints(uid, pts) {
       localStorage.setItem(getPointsKey(uid), String(pts));
-      userPoints.textContent = `النقاط: ${pts}`;
+      userPoints.textContent = "النقاط: " + pts;
     }
 
-    // رسم العجلة وضبط النصوص العربية بشكل مستقيم ومقروء
-    function drawWheel(angleRad = 0) {
-      const size = canvas.width;
-    
+    loginBtn.addEventListener("click", function () {
+      if (!auth || !provider) {
+        statusText.textContent = "مكتبة الدخول لم تكتمل بعد، أعد تحميل الصفحة.";
+        return;
+      }
+      statusText.textContent = "جاري فتح تسجيل الدخول...";
+
+      auth.signInWithPopup(provider).catch(function (err) {
+        if (
+          err.code === "auth/popup-blocked" ||
+          err.code === "auth/operation-not-supported-in-this-environment" ||
+          err.code === "auth/cancelled-popup-request"
+        ) {
+          auth.signInWithRedirect(provider).catch(function (redErr) {
+            statusText.textContent = "خطأ: " + redErr.message;
+          });
+        } else {
+          statusText.textContent = "تعذر الدخول: " + err.message;
+        }
+      });
+    });
+
+    logoutBtn.addEventListener("click", function () {
+      if (!auth) return;
+      auth.signOut().then(function () {
+        resultText.textContent = "";
+        statusText.textContent = "تم تسجيل الخروج.";
+      });
+    });
+
+    if (auth) {
+      auth.getRedirectResult().catch(function (err) {
+        if (err && err.message) {
+          statusText.textContent = "تنبيه الدخول: " + err.message;
+        }
+      });
+
+      auth.onAuthStateChanged(function (user) {
+        currentUser = user;
+        if (user) {
+          guestSection.style.display = "none";
+          userSection.style.display = "flex";
+          userName.textContent = user.displayName || user.email || "مستخدم Google";
+          userPhoto.src = user.photoURL || "https://via.placeholder.com/40?text=G";
+          setUserPoints(user.uid, getUserPoints(user.uid));
+          spinBtn.disabled = false;
+          statusText.textContent = "جاهز! اضغط على (أدر العجلة).";
+        } else {
+          guestSection.style.display = "block";
+          userSection.style.display = "none";
+          spinBtn.disabled = true;
+          statusText.textContent = "يرجى تسجيل الدخول أولاً للبدء.";
+        }
+      });
+    }
+
+    spinBtn.addEventListener("click", function () {
+      if (!currentUser || isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      resultText.textContent = "";
+      statusText.textContent = "العجلة تدور الآن...";
+
+      const extraSpins = 5 + Math.floor(Math.random() * 4);
+      const randomOffset = Math.random() * Math.PI * 2;
+      const startAngle = currentAngle;
+      const targetAngle = startAngle + extraSpins * Math.PI * 2 + randomOffset;
+      const duration = 3800;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * eased;
+        drawWheel(currentAngle);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          const pointerAngle = (Math.PI * 1.5 - (currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const arc = (Math.PI * 2) / segments.length;
+          const winningIndex = Math.floor(pointerAngle / arc) % segments.length;
+          const prize = segments[winningIndex];
+
+          const updatedPts = getUserPoints(currentUser.uid) + prize.points;
+          setUserPoints(currentUser.uid, updatedPts);
+
+          resultText.textContent = "النتيجة: " + prize.label;
+          statusText.textContent = prize.points > 0
+            ? "أضفنا " + prize.points + " نقطة إلى رصيدك."
+            : "جرّب مرة ثانية!";
+
+          isSpinning = false;
+          spinBtn.disabled = false;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
