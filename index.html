@@ -3,355 +3,267 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>عجلة الحظ والجوائز</title>
+  <title>العجلة الكبرى</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
     body {
       margin: 0;
-      background: #0f172a;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
       color: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-height: 100vh;
+      justify-content: center;
       padding: 16px;
-    }
-    .maintenance-banner {
-      width: 100%;
-      max-width: 480px;
-      background: #f59e0b;
-      color: #1e293b;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      text-align: center;
-      margin-bottom: 14px;
+      gap: 16px;
     }
     .card {
       width: 100%;
-      max-width: 480px;
-      background: #1e293b;
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-      margin-bottom: 16px;
-    }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .google-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-      color: #1f2937;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .logout-btn {
-      background: #ef4444;
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      display: none;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
+      max-width: 440px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
-    .stat-box {
-      background: #0f172a;
-      padding: 10px 6px;
-      border-radius: 10px;
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+      color: #fbbf24;
     }
-    .stat-label { font-size: 12px; color: #94a3b8; }
-    .stat-val { font-size: 18px; font-weight: 800; color: #38bdf8; margin-top: 4px; }
+    .sub {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .auth-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: right;
+      min-width: 0;
+    }
+    .user-info img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fbbf24;
+      flex-shrink: 0;
+    }
+    .user-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-points {
+      font-size: 0.82rem;
+      color: #38bdf8;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-google {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-logout {
+      background: #ef4444;
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
     .wheel-wrap {
       position: relative;
-      width: 290px;
-      height: 290px;
-      margin: 10px auto 18px;
+      width: 310px;
+      height: 310px;
+      max-width: 82vw;
+      max-height: 82vw;
+      margin: 10px auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .pointer {
       position: absolute;
       top: -12px;
       left: 50%;
       transform: translateX(-50%);
+      z-index: 5;
       width: 0;
       height: 0;
       border-left: 14px solid transparent;
       border-right: 14px solid transparent;
-      border-top: 24px solid #ef4444;
-      z-index: 10;
+      border-top: 26px solid #f43f5e;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
     }
     canvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      border: 5px solid #334155;
-      transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+      box-shadow: 0 0 0 6px #fbbf24, 0 12px 28px rgba(0, 0, 0, 0.55);
     }
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .btn {
+    .btn-spin {
       width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-ad { background: #3b82f6; color: #fff; }
-    .btn-spin { background: #10b981; color: #fff; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .msg {
-      margin-top: 12px;
-      text-align: center;
-      font-weight: 700;
-      color: #fbbf24;
-      min-height: 22px;
-    }
-    .store-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0f172a;
       padding: 14px;
-      border-radius: 12px;
-    }
-    .buy-btn {
-      background: #8b5cf6;
+      font-size: 1.1rem;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
       color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
+    }
+    .result {
+      margin-top: 14px;
+      min-height: 28px;
+      font-size: 1.05rem;
       font-weight: 700;
-      cursor: pointer;
+      color: #4ade80;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      min-height: 18px;
     }
   </style>
 </head>
 <body>
-
-  <div class="maintenance-banner">
-    ⚠️ تنبيه: الموقع قيد الصيانة والتحديث حالياً — بعض الميزات قيد التجربة
-  </div>
-
   <div class="card">
-    <div class="header">
-      <div id="user-info" style="font-size: 14px; font-weight: 700;">مرحباً، زائر</div>
-      <button id="login-btn" class="google-btn" onclick="handleLogin()">
-        <svg width="18" height="18" viewBox="0 0 48 48">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        تسجيل الدخول عبر Google
+    <h1>🎡 العجلة الكبرى</h1>
+    <p class="sub">سجّل دخولك بحساب Google ولف العجلة لجمع النقاط</p>
+
+    <div id="guestSection">
+      <button id="loginBtn" class="btn-google">
+        <span>تسجيل الدخول عبر Google</span>
       </button>
-      <button id="logout-btn" class="logout-btn" onclick="handleLogout()">تسجيل الخروج</button>
     </div>
 
-    <div class="stats">
-      <div class="stat-box">
-        <div class="stat-label">نقاطك</div>
-        <div class="stat-val" id="points-val">0</div>
+    <div id="userSection" class="auth-box" style="display: none;">
+      <div class="user-info">
+        <img id="userPhoto" src="" alt="صورة الحساب" />
+        <div>
+          <div id="userName" class="user-name">مستخدم</div>
+          <div id="userPoints" class="user-points">النقاط: 0</div>
+        </div>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">اللفات المتاحة</div>
-        <div class="stat-val" id="spins-val">0</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">إعلانات اليوم</div>
-        <div class="stat-val" id="ads-val">0 / 10</div>
-      </div>
+      <button id="logoutBtn" class="btn-logout">خروج</button>
     </div>
 
     <div class="wheel-wrap">
       <div class="pointer"></div>
-      <canvas id="wheel" width="300" height="300"></canvas>
+      <canvas id="wheelCanvas" width="600" height="600"></canvas>
     </div>
 
-    <div class="actions">
-      <button id="watch-ad-btn" class="btn btn-ad" onclick="watchAd()">📺 شاهد إعلان (+1 لفة)</button>
-      <button id="spin-btn" class="btn btn-spin" onclick="spinWheel()" disabled>🎯 لف العجلة</button>
-    </div>
-    <div id="status-msg" class="msg"></div>
+    <button id="spinBtn" class="btn-spin" disabled>أدر العجلة</button>
+    <div id="resultText" class="result"></div>
+    <div id="statusText" class="status">يرجى تسجيل الدخول أولاً للبدء.</div>
   </div>
 
-  <div class="card">
-    <h3 style="margin: 0 0 12px; font-size: 17px;">🛒 متجر الاستبدال</h3>
-    <div class="store-item">
-      <div>
-        <div style="font-weight: 800; font-size: 15px;">60 شدة ببجي موبايل (UC)</div>
-        <div style="font-size: 13px; color: #94a3b8; margin-top: 2px;">التكلفة: 600 نقطة</div>
-      </div>
-      <button class="buy-btn" onclick="redeemUC()">استبدال</button>
-    </div>
-  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-  <script>
-    const prizes = [
-      { label: "360 شدة", weight: 0.01, color: "#ef4444", type: "prize" },
-      { label: "60 شدة", weight: 0.05, color: "#f97316", type: "prize" },
-      { label: "رصيد زين", weight: 0.20, color: "#06b6d4", type: "prize" },
-      { label: "رصيد آسيا", weight: 0.50, color: "#ec4899", type: "prize" },
-      { label: "60 نقطة", weight: 3.00, color: "#8b5cf6", type: "points", value: 60 },
-      { label: "25 نقطة", weight: 8.00, color: "#3b82f6", type: "points", value: 25 },
-      { label: "10 نقاط", weight: 15.00, color: "#10b981", type: "points", value: 10 },
-      { label: "حظ أوفر", weight: 73.24, color: "#475569", type: "none" }
+    const firebaseConfig = {
+      apiKey: "AIzaSyBPtJgml_R9LH2arma9IGcXCgSNsh6YrHk",
+      authDomain: "zoskgvb-wheel.firebaseapp.com",
+      projectId: "zoskgvb-wheel",
+      storageBucket: "zoskgvb-wheel.firebasestorage.app",
+      messagingSenderId: "316579370020",
+      appId: "1:316579370020:web:0027bb92c95c2951b034b1",
+      measurementId: "G-KY01FZCPZT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    const segments = [
+      { label: "100 نقطة", points: 100, color: "#ef4444" },
+      { label: "حظ أوفر", points: 0, color: "#3b82f6" },
+      { label: "250 نقطة", points: 250, color: "#10b981" },
+      { label: "50 نقطة", points: 50, color: "#a855f7" },
+      { label: "500 نقطة", points: 500, color: "#eab308" },
+      { label: "150 نقطة", points: 150, color: "#ec4899" },
+      { label: "20 نقطة", points: 20, color: "#06b6d4" },
+      { label: "1000 نقطة", points: 1000, color: "#f97316" }
     ];
 
-    const canvas = document.getElementById("wheel");
+    const canvas = document.getElementById("wheelCanvas");
     const ctx = canvas.getContext("2d");
-    const arc = (2 * Math.PI) / prizes.length;
-    let currentRotation = 0;
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const spinBtn = document.getElementById("spinBtn");
+    const guestSection = document.getElementById("guestSection");
+    const userSection = document.getElementById("userSection");
+    const userName = document.getElementById("userName");
+    const userPhoto = document.getElementById("userPhoto");
+    const userPoints = document.getElementById("userPoints");
+    const resultText = document.getElementById("resultText");
+    const statusText = document.getElementById("statusText");
+
+    let currentAngle = 0;
     let isSpinning = false;
+    let currentUser = null;
 
-    function drawWheel() {
-      prizes.forEach((p, i) => {
-        const angle = i * arc;
-        ctx.beginPath();
-        ctx.fillStyle = p.color;
-        ctx.moveTo(150, 150);
-        ctx.arc(150, 150, 145, angle, angle + arc);
-        ctx.fill();
-        ctx.save();
-        ctx.translate(150, 150);
-        ctx.rotate(angle + arc / 2);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 13px sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(p.label, 132, 5);
-        ctx.restore();
-      });
+    function getPointsKey(uid) {
+      return `grand_wheel_points_${uid}`;
     }
 
-    function getState() {
-      const today = new Date().toDateString();
-      let data = JSON.parse(localStorage.getItem("wheel_state") || "{}");
-      if (data.date !== today) {
-        data = { date: today, adsWatched: 0, spins: 0, points: data.points || 0, loggedIn: data.loggedIn || false };
-        localStorage.setItem("wheel_state", JSON.stringify(data));
-      }
-      return data;
+    function getUserPoints(uid) {
+      return Number(localStorage.getItem(getPointsKey(uid)) || 0);
     }
 
-    function saveState(data) {
-      localStorage.setItem("wheel_state", JSON.stringify(data));
-      updateUI();
+    function setUserPoints(uid, pts) {
+      localStorage.setItem(getPointsKey(uid), String(pts));
+      userPoints.textContent = `النقاط: ${pts}`;
     }
 
-    function updateUI() {
-      const data = getState();
-      document.getElementById("points-val").textContent = data.points;
-      document.getElementById("spins-val").textContent = data.spins;
-      document.getElementById("ads-val").textContent = `${data.adsWatched} / 10`;
-      document.getElementById("watch-ad-btn").disabled = data.adsWatched >= 10 || isSpinning;
-      document.getElementById("spin-btn").disabled = data.spins <= 0 || isSpinning;
-
-      document.getElementById("login-btn").style.display = data.loggedIn ? "none" : "inline-flex";
-      document.getElementById("logout-btn").style.display = data.loggedIn ? "inline-block" : "none";
-      document.getElementById("user-info").textContent = data.loggedIn ? "حساب مسجل ✓" : "مرحباً، زائر";
-    }
-
-    function handleLogin() {
-      const data = getState();
-      data.loggedIn = true;
-      saveState(data);
-      document.getElementById("status-msg").textContent = "تم تسجيل الدخول بنجاح (جاهز للربط مع Firebase).";
-    }
-
-    function handleLogout() {
-      const data = getState();
-      data.loggedIn = false;
-      saveState(data);
-      document.getElementById("status-msg").textContent = "تم تسجيل الخروج.";
-    }
-
-    function watchAd() {
-      const data = getState();
-      if (data.adsWatched >= 10) return;
-      data.adsWatched += 1;
-      data.spins += 1;
-      saveState(data);
-      document.getElementById("status-msg").textContent = "تمت مشاهدة الإعلان وحصلت على لفة واحدة!";
-    }
-
-    function pickWeightedPrize() {
-      const r = Math.random() * 100;
-      let acc = 0;
-      for (let i = 0; i < prizes.length; i++) {
-        acc += prizes[i].weight;
-        if (r <= acc) return i;
-      }
-      return prizes.length - 1;
-    }
-
-    function spinWheel() {
-      const data = getState();
-      if (data.spins <= 0 || isSpinning) return;
-      isSpinning = true;
-      data.spins -= 1;
-      saveState(data);
-      document.getElementById("status-msg").textContent = "جاري لف العجلة...";
-
-      const winIndex = pickWeightedPrize();
-      const sliceDeg = 360 / prizes.length;
-      const targetAngle = 270 - (winIndex * sliceDeg + sliceDeg / 2);
-      const extraSpins = 360 * 5;
-      currentRotation += extraSpins + ((targetAngle - (currentRotation % 360) + 360) % 360);
-      canvas.style.transform = `rotate(${currentRotation}deg)`;
-
-      setTimeout(() => {
-        isSpinning = false;
-        const won = prizes[winIndex];
-        const latest = getState();
-        if (won.type === "points") {
-          latest.points += won.value;
-          document.getElementById("status-msg").textContent = `مبروك! ربحت ${won.label}`;
-        } else if (won.type === "prize") {
-          document.getElementById("status-msg").textContent = `🎉 جائزة كبرى! ربحت ${won.label}`;
-        } else {
-          document.getElementById("status-msg").textContent = "حظ أوفر في المرة القادمة!";
-        }
-        saveState(latest);
-      }, 4100);
-    }
-
-    function redeemUC() {
-      const data = getState();
-      if (data.points < 600) {
-        document.getElementById("status-msg").textContent = "نقاطك غير كافية (تحتاج 600 نقطة للاستبدال).";
-        return;
-      }
-      data.points -= 600;
-      saveState(data);
-      document.getElementById("status-msg").textContent = "تم إرسال طلب استبدال 60 شدة بنجاح!";
-    }
-
-    drawWheel();
-    updateUI();
-  </script>
-</body>
-  </html>
+    // رسم العجلة وضبط النصوص العربية بشكل مستقيم ومقروء
+    function drawWheel(angleRad = 0) {
+      const size = canvas.width;
     
