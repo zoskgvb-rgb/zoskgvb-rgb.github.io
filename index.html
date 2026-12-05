@@ -3,288 +3,389 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>العجلة الكبرى</title>
+  <title>عجلة الحظ ومتجر الشدات</title>
   <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --card-2: #1a2444;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
     * {
       box-sizing: border-box;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
     }
+
     body {
       margin: 0;
+      background: radial-gradient(circle at top, #1d2951, var(--bg) 65%);
+      color: var(--text);
       min-height: 100vh;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       padding: 16px;
     }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     .card {
-      width: 100%;
-      max-width: 440px;
-      background: rgba(30, 41, 59, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
-      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.6rem;
-      color: #fbbf24;
-    }
-    .sub {
-      margin: 0 0 14px;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-    }
-    .auth-box {
+
+    .header-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      padding: 10px 12px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .user-info {
-      display: flex;
       align-items: center;
       gap: 10px;
-      text-align: right;
-      min-width: 0;
+      flex-wrap: wrap;
     }
-    .user-info img {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #fbbf24;
-      flex-shrink: 0;
+
+    .title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
     }
-    .user-name {
-      font-weight: 700;
-      font-size: 0.92rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 4px 0 0;
     }
-    .user-points {
-      font-size: 0.82rem;
-      color: #38bdf8;
-    }
-    button {
+
+    .btn {
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
+      padding: 11px 16px;
       font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.2s ease;
     }
-    button:active {
-      transform: scale(0.97);
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
     }
-    button:disabled {
-      opacity: 0.5;
+
+    .btn:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
     }
+
     .btn-google {
       background: #ffffff;
       color: #0f172a;
       width: 100%;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
     }
+
     .btn-logout {
-      background: #ef4444;
-      color: #fff;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
       padding: 8px 12px;
       font-size: 0.82rem;
-      flex-shrink: 0;
     }
+
+    .btn-ad {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-spin {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      width: 100%;
+      font-size: 1.05rem;
+    }
+
+    .btn-redeem {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      width: 100%;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
     .wheel-wrap {
       position: relative;
-      width: 310px;
-      height: 310px;
-      max-width: 82vw;
-      max-height: 82vw;
-      margin: 10px auto 16px;
+      width: 290px;
+      height: 290px;
+      margin: 14px auto;
       display: flex;
       align-items: center;
       justify-content: center;
     }
+
     .pointer {
       position: absolute;
-      top: -12px;
+      top: -10px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 5;
       width: 0;
       height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 26px solid #f43f5e;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid #ef4444;
+      z-index: 5;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
     }
-    canvas {
-      width: 100%;
-      height: 100%;
+
+    canvas#wheelCanvas {
+      width: 290px;
+      height: 290px;
       border-radius: 50%;
-      box-shadow: 0 0 0 6px #fbbf24, 0 12px 28px rgba(0, 0, 0, 0.55);
-      background: #1e293b;
+      border: 5px solid rgba(255, 255, 255, 0.25);
+      transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
     }
-    .btn-spin {
-      width: 100%;
-      padding: 14px;
-      font-size: 1.1rem;
-      background: linear-gradient(90deg, #f59e0b, #ea580c);
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
-    }
-    .result {
-      margin-top: 14px;
-      min-height: 28px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #4ade80;
-    }
-    .status {
-      margin-top: 8px;
+
+    .odds-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
       font-size: 0.82rem;
-      color: #cbd5e1;
+    }
+
+    .odds-item {
+      background: var(--card-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      font-size: 0.9rem;
       min-height: 20px;
-      word-break: break-word;
+      text-align: center;
+    }
+
+    .store-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .warning-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 10px 0;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #0b1020;
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .orders-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .order-item {
+      background: #0b1020;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🎡 العجلة الكبرى</h1>
-    <p class="sub">سجّل دخولك بحساب Google ولف العجلة لجمع النقاط</p>
-
-    <div id="guestSection">
-      <button id="loginBtn" class="btn-google" type="button">
-        <span>تسجيل الدخول عبر Google</span>
-      </button>
+  <div class="container">
+    <!-- بطاقة تسجيل الدخول -->
+    <div id="authCard" class="card">
+      <h1 class="title">عجلة الحظ اليومية</h1>
+      <p class="sub">سجّل دخولك بحساب Google لحفظ نقاطك وفراتك وطلبات السحب.</p>
+      <div style="margin-top: 14px;">
+        <button id="loginBtn" class="btn btn-google">تسجيل الدخول عبر Google</button>
+      </div>
+      <div id="authError" class="status-msg hidden" style="background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.4); color: #fecaca;"></div>
     </div>
 
-    <div id="userSection" class="auth-box" style="display: none;">
-      <div class="user-info">
-        <img id="userPhoto" src="" alt="صورة الحساب" />
-        <div>
-          <div id="userName" class="user-name">مستخدم</div>
-          <div id="userPoints" class="user-points">النقاط: 0</div>
+    <!-- واجهة التطبيق بعد الدخول -->
+    <div id="appSection" class="hidden">
+      <div class="card">
+        <div class="header-row">
+          <div>
+            <h2 id="userName" class="title" style="font-size: 1.05rem;">المستخدم</h2>
+            <p id="userEmail" class="sub"></p>
+          </div>
+          <button id="logoutBtn" class="btn btn-logout">تسجيل الخروج</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">نقاطك الحالية</div>
+            <div id="pointsDisplay" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">الفرات المتبقية اليوم</div>
+            <div id="spinsLeftDisplay" class="stat-val">10 / 10</div>
+          </div>
+        </div>
+
+        <div id="cooldownBanner" class="warning-box hidden" style="text-align: center; font-weight: 700;">
+          أكملت 10 فرات اليوم. يتجدد الدوران بعد: <span id="cooldownTimer">24:00:00</span>
         </div>
       </div>
-      <button id="logoutBtn" class="btn-logout" type="button">خروج</button>
-    </div>
 
-    <div class="wheel-wrap">
-      <div class="pointer"></div>
-      <canvas id="wheelCanvas" width="600" height="600"></canvas>
-    </div>
+      <!-- العجلة والإعلانات -->
+      <div class="card">
+        <h2 class="title" style="font-size: 1.1rem; text-align: center;">عجلة الجوائز (10 فرات يومية = 10 إعلانات)</h2>
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheelCanvas" width="290" height="290"></canvas>
+        </div>
 
-    <button id="spinBtn" class="btn-spin" type="button" disabled>أدر العجلة</button>
-    <div id="resultText" class="result"></div>
-    <div id="statusText" class="status">جاري تحميل النظام...</div>
+        <div class="actions-stack">
+          <button id="watchAdBtn" class="btn btn-ad">مشاهدة إعلان لفتح فرة (0 / 10)</button>
+          <button id="spinBtn" class="btn btn-spin" disabled>فر العجلة الآن</button>
+        </div>
+
+        <div id="wheelStatus" class="status-msg">شاهد إعلاناً أولاً لفتح فرة واحدة.</div>
+
+        <!-- مكان مخصص لربط شيفرة إعلان جوجل لاحقاً -->
+        <div id="googleAdSlot" class="sub" style="text-align: center; margin-top: 10px;">
+          <!-- ضع هنا شفرة إعلانك عند الجاهزية -->
+        </div>
+
+        <div class="odds-list" id="oddsList"></div>
+      </div>
+
+      <!-- قسم المتجر -->
+      <div class="card">
+        <h2 class="title" style="font-size: 1.1rem;">المتجر</h2>
+        <div class="store-box">
+          <div class="header-row">
+            <div>
+              <strong>60 شدة ببجي موبايل (60 UC)</strong>
+              <div class="sub">العنصر المتاح في المتجر حالياً</div>
+            </div>
+            <div style="font-weight: 800; color: var(--accent-2);">500 نقطة</div>
+          </div>
+
+          <div style="margin-top: 12px;">
+            <button id="openRedeemBtn" class="btn btn-redeem">سحب UC / استبدال النقاط بـ UC</button>
+          </div>
+
+          <div id="redeemFormBox" class="hidden" style="margin-top: 12px;">
+            <label for="pubgIdInput" class="sub" style="display: block; margin-bottom: 6px; color: #fff;">
+              أدخل ID حسابك في ببجي موبايل:
+            </label>
+            <input type="text" id="pubgIdInput" placeholder="مثال: 5123456789" inputmode="numeric" />
+
+            <div class="warning-box">
+              <strong>تحذير مهم:</strong> تأكد من صحة ID حسابك في ببجي موبايل بدقة قبل الإرسال، لأن الشدات سيتم تحويلها على الـ ID المدخل مباشرة، ونحن غير مسؤولين عن أي ID خاطئ.
+            </div>
+
+            <button id="confirmRedeemBtn" class="btn btn-redeem">تأكيد الاستبدال (خصم 500 نقطة)</button>
+          </div>
+
+          <div id="storeStatus" class="status-msg hidden"></div>
+        </div>
+
+        <div id="ordersContainer" class="orders-list"></div>
+      </div>
+    </div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-
-  <script>
-    const statusText = document.getElementById("statusText");
-    const resultText = document.getElementById("resultText");
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const spinBtn = document.getElementById("spinBtn");
-    const guestSection = document.getElementById("guestSection");
-    const userSection = document.getElementById("userSection");
-    const userName = document.getElementById("userName");
-    const userPhoto = document.getElementById("userPhoto");
-    const userPoints = document.getElementById("userPoints");
-    const canvas = document.getElementById("wheelCanvas");
-    const ctx = canvas.getContext("2d");
-
-    const segments = [
-      { label: "100 نقطة", points: 100, color: "#ef4444" },
-      { label: "حظ أوفر", points: 0, color: "#3b82f6" },
-      { label: "250 نقطة", points: 250, color: "#10b981" },
-      { label: "50 نقطة", points: 50, color: "#a855f7" },
-      { label: "500 نقطة", points: 500, color: "#eab308" },
-      { label: "150 نقطة", points: 150, color: "#ec4899" },
-      { label: "20 نقطة", points: 20, color: "#06b6d4" },
-      { label: "1000 نقطة", points: 1000, color: "#f97316" }
-    ];
-
-    let currentAngle = 0;
-    let isSpinning = false;
-    let currentUser = null;
-
-    function drawWheel(angleRad = 0) {
-      const size = canvas.width;
-      const cx = size / 2;
-      const cy = size / 2;
-      const radius = size / 2 - 12;
-      const arc = (Math.PI * 2) / segments.length;
-
-      ctx.clearRect(0, 0, size, size);
-
-      for (let i = 0; i < segments.length; i++) {
-        const startAngle = angleRad + i * arc;
-        const endAngle = startAngle + arc;
-        const midAngle = startAngle + arc / 2;
-
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, radius, startAngle, endAngle);
-        ctx.closePath();
-        ctx.fillStyle = segments[i].color;
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#ffffff";
-        ctx.stroke();
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(midAngle);
-
-        const normalized = ((midAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        ctx.translate(radius * 0.62, 0);
-
-        if (normalized > Math.PI / 2 && normalized < (Math.PI * 3) / 2) {
-          ctx.rotate(Math.PI);
-        }
-
-        ctx.direction = "rtl";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = "bold 24px Tahoma, Arial, sans-serif";
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-        ctx.shadowBlur = 6;
-        ctx.fillText(segments[i].label, 0, 0);
-        ctx.restore();
-      }
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f172a";
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#fbbf24";
-      ctx.stroke();
-    }
-
-    drawWheel(0);
+  <!-- Firebase SDK (Modular) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBPtJgml_R9LH2arma9IGcXCgSNsh6YrHk",
@@ -296,133 +397,276 @@
       measurementId: "G-KY01FZCPZT"
     };
 
-    let auth = null;
-    let provider = null;
-
+    const app = initializeApp(firebaseConfig);
     try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
+      getAnalytics(app);
+    } catch (_) {}
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // إعدادات اللعبة والمتجر حسب الاتفاق
+    const MAX_DAILY_SPINS = 10;
+    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    const STORE_COST_POINTS = 500;
+    const STORE_REWARD_LABEL = "60 شدة ببجي موبايل (60 UC)";
+
+    const WHEEL_ITEMS = [
+      { id: "zain", label: "رصيد زين العراق", chance: 0.05, type: "reward", color: "#8b5cf6" },
+      { id: "uc360", label: "360 شدة", chance: 0.10, type: "reward", color: "#ec4899" },
+      { id: "uc60", label: "60 شدة", chance: 0.50, type: "reward", color: "#10b981" },
+      { id: "pts60", label: "60 نقطة", chance: 8.35, type: "points", points: 60, color: "#3b82f6" },
+      { id: "pts50", label: "50 نقطة", chance: 38.00, type: "points", points: 50, color: "#f59e0b" },
+      { id: "pts25", label: "25 نقطة", chance: 53.00, type: "points", points: 25, color: "#0ea5e9" }
+    ];
+
+    // عناصر الواجهة
+    const authCard = document.getElementById("authCard");
+    const appSection = document.getElementById("appSection");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authError = document.getElementById("authError");
+    const userNameEl = document.getElementById("userName");
+    const userEmailEl = document.getElementById("userEmail");
+    const pointsDisplay = document.getElementById("pointsDisplay");
+    const spinsLeftDisplay = document.getElementById("spinsLeftDisplay");
+    const cooldownBanner = document.getElementById("cooldownBanner");
+    const cooldownTimerEl = document.getElementById("cooldownTimer");
+    const watchAdBtn = document.getElementById("watchAdBtn");
+    const spinBtn = document.getElementById("spinBtn");
+    const wheelStatus = document.getElementById("wheelStatus");
+    const oddsList = document.getElementById("oddsList");
+    const openRedeemBtn = document.getElementById("openRedeemBtn");
+    const redeemFormBox = document.getElementById("redeemFormBox");
+    const pubgIdInput = document.getElementById("pubgIdInput");
+    const confirmRedeemBtn = document.getElementById("confirmRedeemBtn");
+    const storeStatus = document.getElementById("storeStatus");
+    const ordersContainer = document.getElementById("ordersContainer");
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let currentUser = null;
+    let userData = {
+      points: 0,
+      spinsUsedInCycle: 0,
+      cycleStartTime: null,
+      adUnlockedForCurrentSpin: false,
+      orders: []
+    };
+
+    let currentRotation = 0;
+    let isSpinning = false;
+    let isWatchingAd = false;
+
+    function localStorageKey(uid) {
+      return `wheel_state_${uid}`;
+    }
+
+    function saveLocalBackup(uid, data) {
+      try {
+        localStorage.setItem(localStorageKey(uid), JSON.stringify(data));
+      } catch (_) {}
+    }
+
+    function readLocalBackup(uid) {
+      try {
+        const raw = localStorage.getItem(localStorageKey(uid));
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
       }
-      auth = firebase.auth();
-      provider = new firebase.auth.GoogleAuthProvider();
-      statusText.textContent = "يرجى تسجيل الدخول أولاً للبدء.";
-    } catch (e) {
-      statusText.textContent = "خطأ في تهيئة Firebase: " + e.message;
     }
 
-    function getPointsKey(uid) {
-      return "grand_wheel_points_" + uid;
+    async function persistUserData() {
+      if (!currentUser) return;
+      saveLocalBackup(currentUser.uid, userData);
+      try {
+        await setDoc(doc(db, "users", currentUser.uid), userData, { merge: true });
+      } catch (_) {
+        // يظل محفوظاً محلياً إذا كانت قواعد Firestore مقيدة حالياً
+      }
     }
 
-    function getUserPoints(uid) {
-      return Number(localStorage.getItem(getPointsKey(uid)) || 0);
+    async function loadUserData(uid) {
+      const fallback = readLocalBackup(uid) || {
+        points: 0,
+        spinsUsedInCycle: 0,
+        cycleStartTime: null,
+        adUnlockedForCurrentSpin: false,
+        orders: []
+      };
+
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (snap.exists()) {
+          userData = { ...fallback, ...snap.data() };
+        } else {
+          userData = fallback;
+          await setDoc(doc(db, "users", uid), userData);
+        }
+      } catch (_) {
+        userData = fallback;
+      }
+
+      normalizeCycleIfExpired();
+      await persistUserData();
+      renderAll();
     }
 
-    function setUserPoints(uid, pts) {
-      localStorage.setItem(getPointsKey(uid), String(pts));
-      userPoints.textContent = "النقاط: " + pts;
+    function normalizeCycleIfExpired() {
+      if (userData.spinsUsedInCycle >= MAX_DAILY_SPINS && userData.cycleStartTime) {
+        const elapsed = Date.now() - userData.cycleStartTime;
+        if (elapsed >= COOLDOWN_MS) {
+          userData.spinsUsedInCycle = 0;
+          userData.cycleStartTime = null;
+          userData.adUnlockedForCurrentSpin = false;
+        }
+      }
     }
 
-    loginBtn.addEventListener("click", function () {
-      if (!auth || !provider) {
-        statusText.textContent = "مكتبة الدخول لم تكتمل بعد، أعد تحميل الصفحة.";
+    function getRemainingCooldownMs() {
+      if (userData.spinsUsedInCycle < MAX_DAILY_SPINS || !userData.cycleStartTime) {
+        return 0;
+      }
+      return Math.max(0, COOLDOWN_MS - (Date.now() - userData.cycleStartTime));
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function drawWheel() {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 4;
+      const sliceAngle = (2 * Math.PI) / WHEEL_ITEMS.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      WHEEL_ITEMS.forEach((item, idx) => {
+        const startAngle = idx * sliceAngle;
+        const endAngle = startAngle + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = item.color;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px Tahoma, sans-serif";
+        ctx.fillText(item.label, radius - 14, 4);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.stroke();
+    }
+
+    function renderOddsList() {
+      oddsList.innerHTML = WHEEL_ITEMS.map(
+        (item) => `
+          <div class="odds-item">
+            <span>${item.label}</span>
+            <strong>${item.chance}%</strong>
+          </div>
+        `
+      ).join("");
+    }
+
+    function renderOrders() {
+      const orders = Array.isArray(userData.orders) ? userData.orders : [];
+      if (!orders.length) {
+        ordersContainer.innerHTML = "";
         return;
       }
-      statusText.textContent = "جاري فتح تسجيل الدخول...";
-
-      auth.signInWithPopup(provider).catch(function (err) {
-        if (
-          err.code === "auth/popup-blocked" ||
-          err.code === "auth/operation-not-supported-in-this-environment" ||
-          err.code === "auth/cancelled-popup-request"
-        ) {
-          auth.signInWithRedirect(provider).catch(function (redErr) {
-            statusText.textContent = "خطأ: " + redErr.message;
-          });
-        } else {
-          statusText.textContent = "تعذر الدخول: " + err.message;
-        }
-      });
-    });
-
-    logoutBtn.addEventListener("click", function () {
-      if (!auth) return;
-      auth.signOut().then(function () {
-        resultText.textContent = "";
-        statusText.textContent = "تم تسجيل الخروج.";
-      });
-    });
-
-    if (auth) {
-      auth.getRedirectResult().catch(function (err) {
-        if (err && err.message) {
-          statusText.textContent = "تنبيه الدخول: " + err.message;
-        }
-      });
-
-      auth.onAuthStateChanged(function (user) {
-        currentUser = user;
-        if (user) {
-          guestSection.style.display = "none";
-          userSection.style.display = "flex";
-          userName.textContent = user.displayName || user.email || "مستخدم Google";
-          userPhoto.src = user.photoURL || "https://via.placeholder.com/40?text=G";
-          setUserPoints(user.uid, getUserPoints(user.uid));
-          spinBtn.disabled = false;
-          statusText.textContent = "جاهز! اضغط على (أدر العجلة).";
-        } else {
-          guestSection.style.display = "block";
-          userSection.style.display = "none";
-          spinBtn.disabled = true;
-          statusText.textContent = "يرجى تسجيل الدخول أولاً للبدء.";
-        }
-      });
+      ordersContainer.innerHTML = orders
+        .slice()
+        .reverse()
+        .map(
+          (ord) => `
+            <div class="order-item">
+              <div>
+                <strong>${ord.item}</strong>
+                <div class="sub">ID: ${ord.pubgId}</div>
+              </div>
+              <div class="sub" style="color: var(--accent-2);">تم التسجيل</div>
+            </div>
+          `
+        )
+        .join("");
     }
 
-    spinBtn.addEventListener("click", function () {
-      if (!currentUser || isSpinning) return;
-      isSpinning = true;
-      spinBtn.disabled = true;
-      resultText.textContent = "";
-      statusText.textContent = "العجلة تدور الآن...";
+    function renderAll() {
+      normalizeCycleIfExpired();
+      const remainingMs = getRemainingCooldownMs();
+      const isCoolingDown = remainingMs > 0;
+      const spinsLeft = Math.max(0, MAX_DAILY_SPINS - userData.spinsUsedInCycle);
 
-      const extraSpins = 5 + Math.floor(Math.random() * 4);
-      const randomOffset = Math.random() * Math.PI * 2;
-      const startAngle = currentAngle;
-      const targetAngle = startAngle + extraSpins * Math.PI * 2 + randomOffset;
-      const duration = 3800;
-      const startTime = performance.now();
+      pointsDisplay.textContent = userData.points;
+      spinsLeftDisplay.textContent = `${spinsLeft} / ${MAX_DAILY_SPINS}`;
 
-      function animate(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        currentAngle = startAngle + (targetAngle - startAngle) * eased;
-        drawWheel(currentAngle);
+      if (isCoolingDown) {
+        cooldownBanner.classList.remove("hidden");
+        cooldownTimerEl.textContent = formatDuration(remainingMs);
+        watchAdBtn.disabled = true;
+        spinBtn.disabled = true;
+        watchAdBtn.textContent = "انتهى الحد اليومي (10 / 10)";
+        wheelStatus.textContent = "تم استهلاك جميع الفرات العشر. انتظر انتهاء الـ 24 ساعة.";
+      } else {
+        cooldownBanner.classList.add("hidden");
+        watchAdBtn.textContent = `مشاهدة إعلان لفتح فرة (${userData.spinsUsedInCycle} / ${MAX_DAILY_SPINS})`;
 
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          const pointerAngle = (Math.PI * 1.5 - (currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-          const arc = (Math.PI * 2) / segments.length;
-          const winningIndex = Math.floor(pointerAngle / arc) % segments.length;
-          const prize = segments[winningIndex];
-
-          const updatedPts = getUserPoints(currentUser.uid) + prize.points;
-          setUserPoints(currentUser.uid, updatedPts);
-
-          resultText.textContent = "النتيجة: " + prize.label;
-          statusText.textContent = prize.points > 0
-            ? "أضفنا " + prize.points + " نقطة إلى رصيدك."
-            : "جرّب مرة ثانية!";
-
-          isSpinning = false;
+        if (isSpinning || isWatchingAd) {
+          watchAdBtn.disabled = true;
+          spinBtn.disabled = true;
+        } else if (userData.adUnlockedForCurrentSpin) {
+          watchAdBtn.disabled = true;
           spinBtn.disabled = false;
+          wheelStatus.textContent = "تم فتح الفرة بالإعلان! اضغط (فر العجلة الآن).";
+        } else {
+          watchAdBtn.disabled = false;
+          spinBtn.disabled = true;
+          wheelStatus.textContent = "شاهد إعلاناً لفتح فرة واحدة من أصل 10 فرات.";
         }
       }
 
-      requestAnimationFrame(animate);
-    });
-  </script>
-</body>
-</html>
+      confirmRedeemBtn.disabled = userData.points < STORE_COST_POINTS;
+      renderOrders();
+    }
+
+    function pickWinningIndexByOdds() {
+      const r = Math.random() * 100;
+      let cumulative = 0;
+      for (let i = 0; i < WHEEL_ITEMS.length; i++) {
+        cumulative += WHEEL_ITEMS[i].chance;
+        if (r <= cumulative) {
+          return i;
+        }
+      }
+      return WHEEL_ITEMS.length - 1;
+    }
+
+    // زر مشاهدة الإعلان (محاكاة مؤقتة 4 ثوانٍ جاهزة لاستبدالها بإعلان حقيقي)
+    watchAdBtn.addEventListener("click", async () => {
+      if (!currentUser || isWatchingAd || isSpinning) return;
+      normalizeCycleIfExpired();
+      if (getRe
